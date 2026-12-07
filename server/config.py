@@ -25,6 +25,10 @@ ANGEL_SECRETS = _secrets_path()
 
 HOST = os.environ.get("MWS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("MWS_PORT", "8860"))
+
+# No sign-in page by default: on your own computer the app opens straight into the local owner account.
+# Sign-in comes back when MWS_LOGIN=1, or automatically when the server listens on a network address.
+NO_LOGIN = os.environ.get("MWS_LOGIN", "0") != "1" and HOST in ("127.0.0.1", "localhost", "::1")
 DB_PATH = DATA / "mws.db"
 
 # Live order routing is OFF unless the operator sets MWS_LIVE_TRADING=1 AND the user confirms each order.

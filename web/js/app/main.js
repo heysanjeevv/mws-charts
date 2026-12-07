@@ -172,7 +172,7 @@ class App extends Emitter {
       snap: () => this.snapshot(anchor), theme: () => this.setTheme(this.theme === 'dark' ? 'light' : 'dark'), settings: () => D.chartSettings(c),
       full: () => this.toggleFullscreen(),
       user: () => menu(anchor, [{ html: `<span class="brand-menu">${brandIcon()}${brandText()}</span>` }, { label: 'Open Instagram ' + BRAND.handle, action: () => window.open(BRAND.ig, '_blank', 'noopener') }, { sep: 1 }, { head: this.user.email }, { label: 'Account & broker', icon: 'user', action: () => D.account() }, { label: 'Keyboard shortcuts', icon: 'keyboard', action: () => D.shortcuts() },
-        { label: 'Command palette', key: 'Ctrl K', action: () => D.palette() }, { label: 'Guided tour', action: () => this.tour() }, { sep: 1 }, { label: 'Sign out', action: async () => { this.saveNow(); await post('/api/auth/logout'); location.reload(); } }]),
+        { label: 'Command palette', key: 'Ctrl K', action: () => D.palette() }, { label: 'Guided tour', action: () => this.tour() }, ...(this.me?.no_login ? [] : [{ sep: 1 }, { label: 'Sign out', action: async () => { this.saveNow(); await post('/api/auth/logout'); location.reload(); } }])]),
     })[a]?.();
   }
 

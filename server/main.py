@@ -134,7 +134,7 @@ def me(request: Request):
     return {"user": auth.public_user(u), "platform_feed": registry.can_use_platform(u) and registry.platform() is not None,
             "mt5": mt5.connected(), "mt5_dir": str(mt5.DIR.parent),
             "own_broker": bool(db.one("SELECT 1 FROM broker_connections WHERE user_id=?", (u["id"],))),
-            "live_trading_enabled": config.LIVE_TRADING}
+            "live_trading_enabled": config.LIVE_TRADING, "no_login": config.NO_LOGIN}
 
 
 @app.get("/api/auth/verify")

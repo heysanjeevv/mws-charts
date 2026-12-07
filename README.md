@@ -1,84 +1,305 @@
 # MWS Charts
 
-An original charting and trading-analysis platform for Indian markets, built on Angel One SmartAPI.
-Status: **working local application for private testing.** It is not production-ready for commercial
-redistribution (see [docs/LICENSING.md](docs/LICENSING.md)).
+**Markets with Sanjeevv · @MARKETSWITHSANJEEVV**
 
-```
-./run.sh                    # macOS / Linux: http://127.0.0.1:8860   (Windows: run.bat)
-```
-One command, one port: the server also serves Market Lab (Smart Money, Sector Map, Strategy Lab) at `/lab`.
+A complete charting, research and paper-trading platform for Indian markets (NSE, BSE, F&O) that runs on
+your own computer. It looks and works like TradingView: charts, 60 drawing tools, indicators, multi-chart
+layouts, bar replay, alerts, screener, heatmap, option chain and strategy backtesting. It uses live data
+from **your own Angel One account** (free SmartAPI).
 
-The first account you register becomes the owner of that copy. **Step-by-step install (incl. adding your own Angel One API): [INSTALL.md](INSTALL.md).**
+- **No sign-up, no login.** Start it and the charts open straight away.
+- **Your keys stay on your computer.** They are stored encrypted and sent only to Angel One.
+- **Paper trading only.** Practice with ₹10,00,000 of virtual money. The app never places real orders.
 
-## Quick start for a new user
-1. Install **Python 3.11 or newer** (python.org; on Windows tick "Add python.exe to PATH").
-2. Get the code (`git clone …` from the private repo, or unzip it) and open a terminal in the folder.
-3. Run `./run.sh` (Windows: double-click or run `run.bat`). The first run creates `.venv` and installs
-   `requirements.txt` (a minute or two); later runs start at once. Open http://127.0.0.1:8860.
-4. **Register** the first account: it becomes the administrator of your copy.
-5. **the **Broker account** tab (bottom bar)**: paste your own Angel One SmartAPI **API key**, **client code**, **MPIN** and **TOTP secret**
-   (the base32 text behind the authenticator QR code), then Connect. MWS logs in once to check them and stores them
-   encrypted (`data/app_secret.key`); they never leave your machine except to Angel One.
-   Get the key at smartapi.angelbroking.com → My Apps (a "Trading" app), and enable TOTP in your Angel One account.
-6. Done: charts, watchlist, screener, heatmap, alerts and paper trading use your account. **Heatmap → scroll down**
-   shows Smart Money and the Sector Map live (Market Lab), fed by the same keys.
+![MWS Charts](docs/screenshots/01-chart.jpg)
 
-Optional settings go in a `.env` file (copy `.env.example`); nothing there is required. Instead of per-user keys,
-one person's keys can be given to the whole server with `MWS_ANGEL_SECRETS=/path/secrets.json` (admins only unless
-`MWS_SHARE_PLATFORM_FEED=1`, which needs a market-data redistribution licence: see docs/LICENSING.md).
+---
 
-Optional extras:
-- **MetaTrader 5** (forex, gold, silver, CFDs from your own broker, free): install MT5, log in once, attach
-  `mt5/MWS_Feed.mq5` to any chart (it only writes price files, never trades). macOS (Wine build):
-  `scripts/start_mt5_feed.sh` does it for you. MWS finds the MT5 files folder itself; override with `MWS_MT5_FILES`.
-- **OANDA** forex: being added as a separate provider; its settings will be listed in `.env.example` when it lands.
-- Never commit `data/` or `.env`: they hold your database, keys and recordings (`.gitignore` already excludes them).
-  Before publishing run `.venv/bin/python scripts/secret_scan.py`; GitHub steps are in `scripts/publish_to_github.md`.
+## Contents
+1. [Install (5 minutes)](#1-install-5-minutes)
+2. [Add your own Angel One API](#2-add-your-own-angel-one-api)
+3. [Tutorial: every feature, step by step](#3-tutorial-every-feature-step-by-step)
+4. [Keyboard shortcuts](#4-keyboard-shortcuts)
+5. [Getting updates](#5-getting-updates)
+6. [Problems and fixes](#6-problems-and-fixes)
+7. [For developers](#7-for-developers)
 
-## Market Lab (`marketlab/`, served at `/lab`)
-Copied from the standalone Market Lab app and mounted in this server: `/lab/smart.html` (Smart Money: every F&O stock
-and the indices, live), `/lab/sector.html` (Sector Map), `/lab/lab.html` (Strategy Lab), all behind the MWS sign-in.
-- **Angel One**: one live WebSocket for ~1,000 symbols, using MWS credentials (the server-wide keys for users allowed
-  the platform feed, else the signed-in user's own keys from the **Broker account** tab (bottom bar)). Without keys it falls back to public
-  delayed data (Yahoo / NSE). One account's live data is never shown to another user.
-- **Runs only while watched**: its loops (Smart Money tape, Sector Map, paper journal, swing scan, Angel feed, news,
-  universe) start on the first `/lab` request and pause, with the WebSocket closed, two minutes after the last Lab page
-  closes. They stop with the server.
-- **Data**: `data/marketlab/` (git-ignored). First run seeds the sector classification and research results from
-  `marketlab/seed/`. Price history for the chart Trades layer, Smart Money replay and the swing scan:
-  `.venv/bin/python -m marketlab.lab.bars` (Yahoo, slow and polite; then extended every evening while the Lab is open).
-- Research CLIs (offline): `python -m marketlab.lab.run_test 5m`, `python -m marketlab.lab.report`,
-  `python -m marketlab.lab.swing`. Not included: the Global Intelligence / Global Markets / World map parts of the
-  original app (they were already unmounted there).
+---
 
-## What is in the box
+## 1. Install (5 minutes)
+
+**Step 1: Install Python (one time only)**
+- Download **Python 3.11 or newer** from https://www.python.org/downloads/
+- **Windows:** on the first installer screen tick **"Add python.exe to PATH"**, then click Install.
+- **Mac:** open the downloaded file and click through the installer.
+
+**Step 2: Download MWS Charts**
+- **Easy way:** on this GitHub page click the green **Code** button → **Download ZIP**, then unzip it.
+- **With git:** `git clone https://github.com/heysanjeevv/mws-charts.git`
+
+**Step 3: Start it**
+- **Windows:** open the folder and double-click **`run.bat`**.
+- **Mac / Linux:** open Terminal in the folder and type `./run.sh`
+
+The first start takes 1–2 minutes because it installs what it needs by itself. When the window shows
+`MWS Charts: http://127.0.0.1:8860`, open **http://127.0.0.1:8860** in Chrome.
+
+That's it: no account and no password. The charts open directly.
+To stop it, press **Ctrl + C** in that window (or close it). Next time, start it the same way.
+
+---
+
+## 2. Add your own Angel One API
+
+Charts show free delayed data straight away. For **live NSE/BSE/F&O prices**, connect your own Angel One account
+(free). You need four things:
+
+| What | Where to get it |
+|---|---|
+| **SmartAPI key** | Log in at https://smartapi.angelbroking.com → **My Apps → Create an App** → type **Trading**, any name, redirect URL `http://127.0.0.1` → copy the **API Key** |
+| **Client code** | Your Angel One login ID (e.g. A123456) |
+| **MPIN** | Your 4-digit Angel One PIN |
+| **TOTP secret** | Angel One app / website → Profile → **Enable TOTP**. Below the QR code there is a text code of letters and numbers: that text is the TOTP secret (not the 6-digit number) |
+
+Then in MWS Charts:
+1. Click **Broker account** in the bottom bar.
+2. Open the **Connection** tab.
+3. Fill in SmartAPI key, Client code, MPIN and TOTP secret, then click **Connect Angel One**.
+
+![Broker account](docs/screenshots/18-broker-account.jpg)
+
+The app logs in once to check the details, then saves them **encrypted** on your computer (`data/` folder).
+They are never shown again, never uploaded and never shared. The bottom status bar then shows **Angel One live**.
+
+---
+
+## 3. Tutorial: every feature, step by step
+
+### 3.1 The chart screen
+![Chart](docs/screenshots/01-chart.jpg)
+
+- **Top bar (left to right):** symbol search, compare (+), timeframes, chart type, **Indicators**, templates,
+  **Alert**, **Replay**, undo/redo, layout, workspace name, search, settings, fullscreen, screenshot, light/dark theme.
+- **Change symbol:** click the symbol name (or just start typing on the chart) and pick from NSE, BSE, F&O, indices,
+  MCX, crypto and forex.
+- **Timeframes:** seconds (e.g. 45s), 1m, 3m, 5m, 15m, 1h, D, W, M, plus any custom one from the ▾ menu.
+  Star the ones you use and they stay on the bar.
+- **SELL / BUY boxes** (top left of the chart) show live bid/ask. Click them for a one-click paper order.
+- **Bottom:** quick ranges (1D, 5D, 1M … All), **Go to** a date, connection status, market open/closed, clock,
+  % / log / auto scale.
+- **Right side:** watchlist on top, symbol details below (day range, 52-week range, open, previous close, circuits).
+- **Mouse:** scroll to zoom, drag to move, drag the price scale to stretch it, double-click the price scale to reset.
+
+### 3.2 Drawing tools (60 tools)
+![Drawing tools](docs/screenshots/02-drawing-tools.jpg)
+
+- The left toolbar has trend lines, Fibonacci and Gann, patterns, positions (long/short with risk-reward),
+  shapes, brush, text, notes, measure and zoom.
+- **Right-click** (or press and hold) any toolbar button to see every tool in that group.
+- Click the **★** next to a tool to add it to the **favourites bar** that floats on the chart.
+- Bottom of the toolbar: magnet (snap to OHLC), stay in drawing mode, lock all, hide all, sync drawings to
+  all charts, remove objects.
+- Double-click any drawing to change its colour, style, levels and text.
+
+### 3.3 Indicators
+![Indicators](docs/screenshots/03-indicators.jpg)
+
+- Click **Indicators** (or press `/`). Search, or browse by group: moving averages, momentum, trend, volatility,
+  volume and more (41 built in).
+- ★ marks favourites. **My scripts** holds indicators you wrote in the Script editor.
+- On the chart, hover over an indicator's name to hide it, open settings or remove it.
+
+### 3.4 Multi-chart layouts
+![Layout picker](docs/screenshots/04-layout-picker.jpg)
+
+- Click the **layout** button in the top bar: 1 to 16 charts, in every arrangement.
+- **Sync in layout:** link symbol, interval, crosshair, time, date range and drawings across all charts.
+
+![Four charts](docs/screenshots/05-multi-chart.jpg)
+
+Click a chart to make it active: the top bar then controls that chart.
+
+### 3.5 Ready-made watchlists
+![Watchlists](docs/screenshots/08-ready-watchlists.jpg)
+
+- Click the list name at the top of the watchlist (**Main ▾**).
+- **Indices:** Nifty 50, Next 50, 100, 200, 500, Bank Nifty, Midcap, Smallcap, Microcap, F&O stocks.
+  **Sectors:** Nifty IT, Bank, Pharma, Auto, FMCG, Metal and more. They are ready to use, with live prices.
+- **New list…** makes your own. Use **+** to add symbols and drag to reorder.
+
+### 3.6 Stock research report (score out of 100)
+![Research report](docs/screenshots/06-research-report.jpg)
+
+Open any stock on the **1D** chart and click **Full report**. You get:
+- A **score out of 100** from 7 parts: business quality, growth, profitability, financial strength, valuation,
+  momentum and ownership. Each part comes with a one-line reason.
+- A **fair value range** and the model's view (Buy / Hold / Avoid).
+- What the company does, plus key numbers in plain words: revenue, profit, margins, debt, ROE, ROCE, cash flow, PE vs sector.
+- Technicals and pivot levels.
+
+How the score is calculated: [docs/RESEARCH_SCORE.md](docs/RESEARCH_SCORE.md).
+
+### 3.7 News and events on the chart
+![News](docs/screenshots/07-news-events.jpg)
+
+- Small **N** (news) and **E** (event) markers sit on the time axis, at the bar where they happened.
+- Click **"5 news today"** (bottom left) or a marker to read: company news, events (results, dividends, board
+  meetings) and **Sector & market** news.
+- Each item is tagged **Positive / Negative / Neutral**, with "What this can mean" in simple words and the price
+  reaction that followed. This is a rule-based reading, not a prediction. Details: [docs/NEWS_IMPACT.md](docs/NEWS_IMPACT.md).
+
+### 3.8 Alerts
+![Alert](docs/screenshots/09-alert-dialog.jpg)
+
+- Click **Alert** (or press `Alt + A`), or right-click the chart at a price → Add alert.
+- Conditions: price or any indicator *crossing*, *crossing up/down*, *greater/less than*, *entering/exiting a channel*.
+- Trigger once or every time, cooldown, expiry, and a custom message.
+- Alerts are checked **on the server**, so they still ring when the browser tab is closed (while the app is running).
+  You get a sound plus a popup, and they're listed in the **Alerts** panel on the right.
+
+### 3.9 Paper trading (practice with virtual money)
+![Order panel](docs/screenshots/10-order-panel.jpg)
+
+- Click **Trade** (top right) or the BUY/SELL boxes to open the **order panel**.
+- Market, Limit and Stop orders; quantity by units or by **risk** (₹ you are ready to lose); Intraday (MIS) or
+  delivery; **Take profit** and **Stop loss**; exact charges are shown before you place the order.
+- On the chart you can **drag** an order, stop loss or target line to move it. P&L shows live on the position line.
+
+![Paper trading](docs/screenshots/11-paper-trading.jpg)
+
+The **Paper trading** tab (bottom) shows balance, equity, realised and unrealised P&L, charges and margin, with
+**Positions, Orders, History, Account summary and Journal**. You start with ₹10,00,000 of virtual money.
+
+### 3.10 Stock screener
+![Screener](docs/screenshots/12-screener.jpg)
+
+- Bottom bar → **Screener**. Pick an index (Nifty 50, 500, F&O…) and add filters with the pills
+  (change %, price, volume, turnover, RSI, moving averages, technical rating…), then press **Run scan**.
+- Views: Overview, Performance, Technicals, Heatmap. Click a column to sort; click a row to open the chart.
+
+### 3.11 Heatmap
+![Heatmap](docs/screenshots/13-heatmap.jpg)
+
+Bottom bar → **Heatmap**. The whole index at a glance, grouped by sector, sized by turnover or volume,
+coloured by % change. It shows advances and declines at the top. Click any block to open that chart.
+
+### 3.12 Option chain
+![Options](docs/screenshots/14-options.jpg)
+
+Bottom bar → **Options**. Pick NIFTY, BANKNIFTY or any F&O stock and an expiry:
+- Spot, future, **PCR, max pain, ATM IV, IV rank, days to expiry, lot size**.
+- Calls and puts side by side with **delta, IV, OI, OI change, volume, LTP**. In-the-money strikes are shaded
+  and the ATM row is highlighted.
+- Click any LTP to open that option's chart. The **Strategy builder** tab draws the payoff of multi-leg strategies.
+
+### 3.13 Strategy tester (backtesting)
+![Strategy tester](docs/screenshots/15-strategy-tester.jpg)
+
+- Make a strategy in **Strategy builder** (no code: "buy when RSI crosses 30…") or in the **Script editor**, then press **Backtest**.
+- Results: net profit, number of trades, win %, profit factor, max drawdown, an equity curve with drawdown,
+  **List of trades**, monthly returns and properties (capital, quantity, stop, target, trailing stop, charges).
+- **Plot trades on chart** shows every entry and exit on the chart.
+- Results use real Angel One historical candles, with slippage and charges included.
+
+### 3.14 Script editor (write your own indicators and strategies)
+![Script editor](docs/screenshots/16-script-editor.jpg)
+
+- Bottom bar → **Script editor**. A Pine-like language: `input`, `plot`, `hline`, `crossover`, `signal`, `alert`,
+  `barcolor`, `strategy.entry`, `strategy.close`, plus all built-in indicators (`rsi`, `ema`, `sma`, `atr`…).
+- Ready examples are in the name menu: RSI Cross, EMA Trend Strategy, Bollinger Squeeze, Supertrend + Volume.
+- **Run** checks the script, **Add to chart** draws it, **Backtest** sends it to the Strategy tester, **Save** keeps it.
+
+### 3.15 Bar replay (practise on past data)
+![Bar replay](docs/screenshots/17-bar-replay.jpg)
+
+- Click **Replay** in the top bar, then click on the chart where you want to start.
+- **Play / pause**, step one bar, speed (0.1x to 10x), and **1-second** updates inside each bar so candles build like
+  real time. Use **Select bar** to jump to another date.
+- You can paper-trade during replay with a separate replay account, so you can practise entries and exits.
+- Crypto replays use real 1-second data.
+
+### 3.16 More panels
+- **Right side icons:** Watchlist, Alerts, Object tree (all drawings), AI chart assistant, Symbol details,
+  Market depth (top 5 bid/ask), Trade, Economic calendar, News.
+- **Bottom bar:** Screener, Strategy builder, Strategy tester, Paper trading, Broker account, Options, Heatmap,
+  Script editor, Journal (trade notes), Portfolio, Console.
+- **Market Lab** at http://127.0.0.1:8860/lab: Smart Money (live big-money flow in F&O stocks), Sector Map and
+  Strategy Lab. It runs on the same keys.
+- **Settings (gear):** chart colours, candle style, scales, timezone, watermark, and light/dark theme.
+- **Workspace:** everything you set (layout, symbols, drawings, indicators) is saved automatically.
+
+### 3.17 Forex, gold and silver (optional)
+Live XAUUSD, XAGUSD and forex pairs come from your own **MetaTrader 5** (any broker, a demo account is fine):
+install MT5, log in, copy `mt5/MWS_Feed.mq5` into MT5's `MQL5/Experts` folder, compile it and drag it onto any chart.
+It only writes price files and never trades. On a Mac, `scripts/start_mt5_feed.sh` does this for you.
+See [docs/GLOBAL_MARKETS.md](docs/GLOBAL_MARKETS.md).
+
+---
+
+## 4. Keyboard shortcuts
+| Key | Action |
+|---|---|
+| Type any letter on the chart | Symbol search |
+| `/` | Indicators |
+| `Alt + A` | Create alert |
+| `Alt + F` | Fib retracement |
+| `Ctrl + K` | Command palette (every action by name) |
+| `Ctrl + Z` / `Ctrl + Y` | Undo / redo |
+| `Shift + click` on the chart | Measure |
+| `Esc` | Cancel drawing / close dialog |
+| Mouse wheel | Zoom; drag to move |
+
+---
+
+## 5. Getting updates
+New features are pushed to this GitHub repo. To get them:
+- **Downloaded with git:** open a terminal in the folder, run `git pull`, then start it again.
+- **Downloaded as ZIP:** download the new ZIP and unzip it over the old folder. **Do not delete the `data` folder**:
+  it holds your saved keys, layouts, drawings and paper trades.
+
+---
+
+## 6. Problems and fixes
+| Problem | Fix |
+|---|---|
+| "Python not found" | Install Python (step 1). On Windows tick "Add to PATH". Then open a new window |
+| "Port already in use" | MWS is already running in another window. Close it, or start with `MWS_PORT=8870 ./run.sh` |
+| Angel One "invalid TOTP" | Use the **text code** behind the QR as the TOTP secret, not the 6-digit number |
+| Chart says "rate limit" | Angel One allows a few history requests per second. Wait a few seconds |
+| No live prices | Bottom bar → Broker account → Connection: check that it says connected. The market may also be closed |
+| Page looks old after an update | Press `Ctrl + Shift + R` (Mac: `Cmd + Shift + R`) to reload |
+
+More detail: [INSTALL.md](INSTALL.md) and [docs/USER_MANUAL.md](docs/USER_MANUAL.md).
+
+---
+
+## 7. For developers
+- **No login by default.** On 127.0.0.1 the app opens straight into the local owner account. Set `MWS_LOGIN=1`
+  to turn the sign-in page back on. It also comes back automatically if the server listens on a network address
+  (`MWS_HOST`), so nobody on a network can reach your account without a password.
+- Optional settings go in `.env` (copy `.env.example`); none are required.
+- Never commit `data/` or `.env` (`.gitignore` excludes them). Before pushing, run `.venv/bin/python scripts/secret_scan.py`.
+
 | Area | Where |
 |---|---|
-| Chart engine (canvas, panes, scales, crosshair, 22 chart types) | `web/js/core/` |
-| 41 indicators + synthetic chart transforms | `web/js/indicators/`, `web/js/core/transforms.js` |
+| Chart engine (canvas, panes, scales, 22 chart types) | `web/js/core/` |
+| 41 indicators | `web/js/indicators/` |
 | 60 drawing tools | `web/js/drawings/` |
-| App shell, multi-chart layouts, replay, undo/redo, shortcuts | `web/js/app/main.js`, `cell.js`, `dialogs.js` |
-| Panels (watchlist, alerts, depth, screener, options, tester, …) | `web/js/app/panels/` |
-| Strategy builder, backtester, MWS Script, chart assistant | `web/js/quant/` |
-| Server: FastAPI, SQLite, Angel One adapter, alerts, paper trading | `server/` |
-| Market Lab: Smart Money, Sector Map, Strategy Lab (at `/lab`) | `marketlab/` |
-| Tests | `tests/py` (pytest), `tests/js` (node:test) |
+| App shell, layouts, replay, shortcuts | `web/js/app/` |
+| Panels (watchlist, alerts, screener, options, tester…) | `web/js/app/panels/` |
+| Strategy builder, backtester, MWS Script | `web/js/quant/` |
+| Server: FastAPI, SQLite, Angel One, alerts, paper trading | `server/` |
+| Market Lab (`/lab`) | `marketlab/` |
 
-## Documentation
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, data flow, database schema
-- [docs/ANGEL_ONE.md](docs/ANGEL_ONE.md): the SmartAPI integration, limits and diagnostics
-- [docs/API.md](docs/API.md): REST and WebSocket API
-- [docs/DEPLOY.md](docs/DEPLOY.md): install, local development, deployment
-- [docs/USER_MANUAL.md](docs/USER_MANUAL.md): how to use the app
-- [docs/SECURITY.md](docs/SECURITY.md): the security and performance audit
-- [docs/LICENSING.md](docs/LICENSING.md): market-data and broker licensing requirements
-- [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md): the feature matrix, test evidence and known limitations
-- [docs/ROADMAP.md](docs/ROADMAP.md): future expansion
+Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [ANGEL_ONE](docs/ANGEL_ONE.md) · [API](docs/API.md) ·
+[DEPLOY](docs/DEPLOY.md) · [SECURITY](docs/SECURITY.md) · [LICENSING](docs/LICENSING.md)
 
-## Tests
+Tests:
 ```
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest tests/py -q
 node --test tests/js/
 ```
+
+Market data comes from your own Angel One account for your personal use. Paper trading is for practice
+only. Nothing here is investment advice.

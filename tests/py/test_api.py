@@ -198,3 +198,13 @@ def test_alert_edit_saves_trigger_expiry_channels_and_rearm(env):
     u.put(f"/api/alerts/{a['id']}", json={"status": "paused"}, headers=H)
     u.put(f"/api/alerts/{a['id']}", json={"status": "active"}, headers=H)  # re-arm clears the last trigger (no stale cooldown)
     assert next(x for x in u.get("/api/alerts").json() if x["id"] == a["id"])["last_trigger"] is None
+
+
+def test_no_login_mode_opens_local_owner(env, monkeypatch):
+    from server import config
+    monkeypatch.setattr(config, "NO_LOGIN", True)
+    c = TestClient(app)                                  # no cookie, never signed in
+    me = c.get("/api/auth/me").json()
+    assert me["user"] and me["user"]["role"] == "admin" and me["no_login"] is True
+    assert c.get("/api/instruments/status").status_code == 200
+    assert c.post("/api/docs/layout", json={"name": "x", "data": {}}).status_code == 403   # CSRF header still required

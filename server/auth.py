@@ -99,7 +99,21 @@ def logout(tok):
         db.run("DELETE FROM sessions WHERE token_hash=?", (_th(tok),))
 
 
+def local_user():
+    """No-login mode: the first admin account on this computer (created on first start)."""
+    u = db.one("SELECT * FROM users WHERE role='admin' AND disabled=0 ORDER BY id LIMIT 1")
+    if u:
+        return u
+    uid = db.run("INSERT INTO users(email,name,pw_hash,role,verified,verify_token,created) VALUES (?,?,?,?,?,?,?)",
+                 ("you@local", "You", hash_pw(secrets.token_urlsafe(24)), "admin", 1, None, time.time()))
+    db.run("INSERT INTO paper_accounts(user_id,cash,initial,created) VALUES (?,?,?,?)", (uid, 1_000_000, 1_000_000, time.time()))
+    db.audit(uid, "local_user_created", {})
+    return db.one("SELECT * FROM users WHERE id=?", (uid,))
+
+
 def user_from_token(tok):
+    if config.NO_LOGIN:
+        return local_user()
     if not tok:
         return None
     s = db.one("SELECT * FROM sessions WHERE token_hash=?", (_th(tok),))

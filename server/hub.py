@@ -21,6 +21,8 @@ STATS = {"sent_msgs": 0, "clients_peak": 0}
 
 
 def stream_id_for(user):
+    if registry.active_source(user) == "free":
+        return "india:free"
     if registry.user_broker(user["id"]):
         return f"user{user['id']}"
     if registry.can_use_platform(user):
@@ -49,6 +51,12 @@ def get_stream(sid, create=True):
         if sid and sid.startswith("fx:"):
             from .providers import fx
             s = fx.make_stream(sid, on_ticks=lambda batch, sid=sid: _dispatch(sid, batch))
+            STREAMS[sid] = s
+            s.start()
+            return s
+        if sid == "india:free":
+            from .providers import india_free
+            s = india_free.FreeIndiaStream(on_ticks=lambda batch, sid=sid: _dispatch(sid, batch))
             STREAMS[sid] = s
             s.start()
             return s

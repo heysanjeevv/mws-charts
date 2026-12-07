@@ -134,6 +134,7 @@ def me(request: Request):
     return {"user": auth.public_user(u), "platform_feed": registry.can_use_platform(u) and registry.platform() is not None,
             "mt5": mt5.connected(), "mt5_dir": str(mt5.DIR.parent),
             "own_broker": bool(db.one("SELECT 1 FROM broker_connections WHERE user_id=?", (u["id"],))),
+            "data_source": registry.source_info(u),
             "live_trading_enabled": config.LIVE_TRADING, "no_login": config.NO_LOGIN}
 
 
@@ -225,6 +226,26 @@ def ticks_info(key: str, u=Depends(U)):
     return ticks.info(key)
 
 
+def _api_provider(u):
+    """Features that only exist on the live API (option chain, open interest)."""
+    p = registry.data_provider(u)
+    if not hasattr(p, "sess"):
+        from .providers import india_free
+        raise HTTPException(403, india_free.NEEDS_API)
+    return p
+
+
+@app.get("/api/data/source")
+def data_source_get(u=Depends(U)):
+    return registry.source_info(u)
+
+
+@app.post("/api/data/source")
+def data_source_set(u=Depends(U), body: dict = Body(...)):
+    registry.set_source_pref(u["id"], str(body.get("source", "auto")))
+    return registry.source_info(u)
+
+
 @app.get("/api/quote")
 def quote(keys: str, mode: str = "FULL", u=Depends(U)):
     ks = [k for k in keys.split(",") if k][:250]
@@ -233,7 +254,7 @@ def quote(keys: str, mode: str = "FULL", u=Depends(U)):
 
 @app.get("/api/oi_history")
 def oi_history(key: str, days: int = 30, u=Depends(U)):
-    return registry.data_provider(u).oi_history(key, "1D", min(days, 365))
+    return _api_provider(u).oi_history(key, "1D", min(days, 365))
 
 
 @app.websocket("/ws")
@@ -611,7 +632,7 @@ def opt_expiries(name: str, u=Depends(U)):
 
 @app.get("/api/options/chain")
 def opt_chain(name: str, expiry: str, around: int = 0, u=Depends(U)):
-    return options.chain(registry.data_provider(u), name, expiry, around or None)
+    return options.chain(_api_provider(u), name, expiry, around or None)
 
 
 @app.get("/api/options/underlyings")
@@ -849,7 +870,7 @@ def admin_audit(u=Depends(auth.admin), limit: int = 200):
 def status():
     s = hub.STREAMS.get("platform")
     return {"ok": True, "uptime": int(time.time() - BOOT["started"]), "instruments": BOOT["instruments"],
-            "feed": s.status["state"] if s else "off", "version": "1.0.0"}
+            "feed": s.status["state"] if s else "off", "version": "1.1.0"}
 
 
 # ---------------------------------------------------------------- company logos (watchlist, symbol lists)

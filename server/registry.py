@@ -95,8 +95,54 @@ def can_use_platform(user):
     return user["role"] == "admin" or config.SHARE_PLATFORM_FEED
 
 
+# ---------------------------------------------------------------- price source: free (delayed) or Angel One API (live)
+SOURCES = ("auto", "free", "api")
+
+
+def get_source_pref(uid):
+    row = db.one("SELECT v FROM user_prefs WHERE user_id=? AND k='data_source'", (uid,))
+    v = row["v"] if row else "auto"
+    return v if v in SOURCES else "auto"
+
+
+def set_source_pref(uid, v):
+    if v not in SOURCES:
+        raise HTTPException(400, "data source must be auto, free or api")
+    db.run("INSERT INTO user_prefs(user_id,k,v) VALUES (?,'data_source',?) ON CONFLICT(user_id,k) DO UPDATE SET v=excluded.v", (uid, v))
+    db.audit(uid, "data_source", {"source": v})
+
+
+def api_available(user):
+    """True when this user can get Angel One API data: their own keys, or the platform feed they own."""
+    if user_broker(user["id"]):
+        return True
+    return can_use_platform(user) and platform() is not None
+
+
+def active_source(user):
+    """'free' or 'api' for Indian prices. auto = the API when it is set up, otherwise free data."""
+    pref = get_source_pref(user["id"])
+    if pref == "free":
+        return "free"
+    if pref == "api":
+        return "api"
+    return "api" if api_available(user) else "free"
+
+
+def source_info(user):
+    pref, has_api = get_source_pref(user["id"]), api_available(user)
+    act = active_source(user)
+    return {"pref": pref, "active": act, "api_available": has_api,
+            "label": "Angel One API · live" if act == "api" else "Free data · delayed",
+            "warning": None if act == "free" or has_api else "Angel One API is selected but not connected: add your keys below, or choose Free data"}
+
+
 def data_provider(user):
-    """Market data for this user: their own connection first, else the platform feed if permitted."""
+    """Market data for this user: free data when chosen (or when no API is set up), else their own connection,
+    else the platform feed if permitted."""
+    if active_source(user) == "free":
+        from .providers import india_free
+        return india_free.PROVIDER
     own = user_broker(user["id"])
     if own:
         return own
@@ -104,10 +150,10 @@ def data_provider(user):
         p = platform()
         if p:
             return p
-        raise HTTPException(403, "No Indian market data yet: connect your Angel One SmartAPI account in the Broker account tab (bottom bar) "
-                                 "(crypto and forex work without it)")
-    raise HTTPException(403, "No market data: connect your own Angel One account in the Broker account tab (bottom bar) "
-                             "(the platform feed is licensed for the account owner only)")
+        raise HTTPException(403, "Angel One API is selected but not connected: add your keys in Broker account -> Connection, "
+                                 "or choose Free data there")
+    raise HTTPException(403, "Angel One API is selected but not connected: add your own keys in Broker account -> Connection, "
+                             "or choose Free data there")
 
 
 def broker_for_trading(user):

@@ -4,8 +4,16 @@
 
 A complete charting, research and paper-trading platform for Indian markets (NSE, BSE, F&O) that runs on
 your own computer. It looks and works like TradingView: charts, 60 drawing tools, indicators, multi-chart
-layouts, bar replay, alerts, screener, heatmap, option chain and strategy backtesting. It uses live data
-from **your own Angel One account** (free SmartAPI).
+layouts, bar replay, alerts, screener, heatmap, option chain and strategy backtesting.
+
+**Two ways to get prices** (switch any time in Broker account → Connection):
+
+| | **Free data** (default) | **Angel One API** |
+|---|---|---|
+| Setup | Nothing: works the moment it opens | Your own free SmartAPI keys |
+| Prices | Delayed (Yahoo Finance) | Live, tick by tick |
+| Covers | NSE / BSE stocks and main indices | Everything, incl. F&O, MCX, currency |
+| Option chain, open interest, market depth | No | Yes |
 
 - **No sign-up, no login.** Start it and the charts open straight away.
 - **Your keys stay on your computer.** They are stored encrypted and sent only to Angel One.
@@ -17,7 +25,7 @@ from **your own Angel One account** (free SmartAPI).
 
 ## Contents
 1. [Install (5 minutes)](#1-install-5-minutes)
-2. [Add your own Angel One API](#2-add-your-own-angel-one-api)
+2. [Price data: free or your own Angel One API](#2-price-data-free-or-your-own-angel-one-api)
 3. [Tutorial: every feature, step by step](#3-tutorial-every-feature-step-by-step)
 4. [Keyboard shortcuts](#4-keyboard-shortcuts)
 5. [Getting updates](#5-getting-updates)
@@ -74,11 +82,15 @@ With git instead of ZIP: `git clone https://github.com/heysanjeevv/mws-charts.gi
 
 ---
 
-## 2. Add your own Angel One API
+## 2. Price data: free or your own Angel One API
 
-Crypto and forex charts work straight away. For **NSE/BSE/F&O prices** (live), connect your own Angel One account
-(free). **Everyone uses their own API:** MWS Charts has no shared account and no server of its own, so the data comes
-straight from Angel One to your computer, under your own login. You need four things:
+**Free data works straight away.** NSE / BSE stocks, the main indices, crypto and forex all show charts and
+watchlist prices with no keys. Free Indian prices are **delayed** (they come from Yahoo Finance), and F&O, option
+chain, open interest and MCX are not included. The bottom bar shows **Free data · delayed** while it is in use.
+
+**For live prices and F&O, add your own Angel One API** (free). **Everyone uses their own API:** MWS Charts has no
+shared account and no server of its own, so the data comes straight from Angel One to your computer, under your own
+login. You need four things:
 
 | What | Where to get it |
 |---|---|
@@ -95,7 +107,11 @@ Then in MWS Charts:
 ![Broker account](docs/screenshots/18-broker-account.jpg)
 
 The app logs in once to check the details, then saves them **encrypted** on your computer (`data/` folder).
-They are never shown again, never uploaded and never shared. The bottom status bar then shows **Angel One live**.
+They are never shown again, never uploaded and never shared. The page reloads and the bottom status bar shows
+**Angel One live**.
+
+**Switching source:** Broker account → Connection → **Price data source** → pick **Free data** or **Angel One API** →
+**Use this source**. Choose Free data any time you want to use the app without your keys.
 
 ---
 
@@ -292,7 +308,9 @@ New features are pushed to this GitHub repo. To get them:
 | "Port already in use" | MWS is already running in another window. Close it, or start with `MWS_PORT=8870 ./run.sh` |
 | Angel One "invalid TOTP" | Use the **text code** behind the QR as the TOTP secret, not the 6-digit number |
 | Chart says "rate limit" | Angel One allows a few history requests per second. Wait a few seconds |
-| No live prices | Bottom bar → Broker account → Connection: check that it says connected. The market may also be closed |
+| No live prices | Bottom bar shows **Free data · delayed**: free prices are delayed by design. For live prices add your Angel One API (section 2) |
+| "Angel One API is selected but not connected" | Broker account → Connection: add your keys, or choose **Free data** and click **Use this source** |
+| "F&O ... need live exchange data" | F&O, option chain and MCX need the Angel One API (section 2) |
 | Page looks old after an update | Press `Ctrl + Shift + R` (Mac: `Cmd + Shift + R`) to reload |
 
 More detail: [INSTALL.md](INSTALL.md) and [docs/USER_MANUAL.md](docs/USER_MANUAL.md).

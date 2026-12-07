@@ -83,7 +83,12 @@ class App extends Emitter {
     this.initTrading();
     await this.loadWorkspace();
     setInterval(() => { this.renderStatus(); for (const c of this.cells) if (c.chart.meta.intraday) c.chart.invalidate(); }, 1000);
-    if (!me.platform_feed && !me.own_broker) toast('No market data yet: connect your Angel One account: Broker account tab (bottom bar) → Connection.', 'warn', 9000);
+    const ds = me.data_source || {};
+    if (ds.warning) toast(ds.warning + ' (Broker account tab → Connection)', 'warn', 9000);
+    else if (ds.active === 'free' && !localStorage.getItem('mws.freeHint')) {
+      localStorage.setItem('mws.freeHint', '1');
+      toast('Using free, delayed prices (no keys needed). For live prices and F&O, add your Angel One API: Broker account tab → Connection.', 'info', 9000);
+    }
     window.addEventListener('beforeunload', () => this.saveNow());
     document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('is-fullscreen', !!document.fullscreenElement); this.renderTop(); });
   }
@@ -337,17 +342,19 @@ class App extends Emitter {
     const el = document.getElementById('status'); if (!el) return;
     const st = live.state, f = live.feed, [ms, mc] = this.marketStatus();
     const lt = live.lastTick ? Math.round(Date.now() / 1000 - live.lastTick) : null;
-    const stale = lt != null && lt > 60 && mc === 'ok';
+    const free = this.me?.data_source?.active === 'free';
+    const stale = !free && lt != null && lt > 60 && mc === 'ok';
     const ist = new Date(Date.now() + 19800e3).toISOString().slice(11, 19);
     el.innerHTML = `<span><span class="dot ${st === 'connected' ? 'ok' : st === 'connecting' ? 'mid' : 'bad'}"></span>Server ${esc(st)}</span>
-      <span><span class="dot ${f === 'live' ? (stale ? 'mid' : 'ok') : 'bad'}"></span>Angel One feed: ${esc(f || 'n/a')}${lt != null ? ` · last tick ${lt}s ago` : ''}${stale ? ' · STALE' : ''}</span>
+      <span><span class="dot ${f === 'live' ? (stale ? 'mid' : 'ok') : 'bad'}"></span>${free ? 'Free data (delayed)' : 'Angel One feed'}: ${esc(f || 'n/a')}${lt != null ? ` · last tick ${lt}s ago` : ''}${stale ? ' · STALE' : ''}</span>
       <span><span class="dot ${mc}"></span>NSE ${esc(ms)}</span><span>IST ${ist}</span>
       <span style="flex:1"></span><span>${esc(this.activeCell?.feed.info?.source || '')}${this.activeCell?.feed.info?.aggregated ? ' · built from ' + esc(this.activeCell.feed.info.native) + ' bars' : ''}</span>
       <span>${esc(this.user?.name || '')}</span>`;
     const clk = document.getElementById('rb-clock'); if (clk) clk.textContent = `${ist} UTC+5:30`;
     const rs = document.getElementById('rb-status');
     if (rs) rs.innerHTML = `<span title="Server connection"><span class="dot ${st === 'connected' ? 'ok' : st === 'connecting' ? 'mid' : 'bad'}"></span>${st === 'connected' ? 'Connected' : esc(st)}</span>
-      <span title="Angel One live feed${lt != null ? ' · last tick ' + lt + ' s ago' : ''}"><span class="dot ${f === 'live' ? (stale ? 'mid' : 'ok') : 'bad'}"></span>Angel One ${f === 'live' ? (stale ? 'stale' : 'live') : esc(f || 'off')}</span>
+      ${free ? `<span title="Free, delayed prices from Yahoo Finance. Live prices: Broker account → Connection → Angel One API"><span class="dot ${f === 'live' ? 'ok' : 'bad'}"></span>Free data · delayed</span>`
+        : `<span title="Angel One live feed${lt != null ? ' · last tick ' + lt + ' s ago' : ''}"><span class="dot ${f === 'live' ? (stale ? 'mid' : 'ok') : 'bad'}"></span>Angel One ${f === 'live' ? (stale ? 'stale' : 'live') : esc(f || 'off')}</span>`}
       <span><span class="dot ${mc}"></span>NSE ${esc(ms)}</span>`;
     for (const c of this.cells) { const m = this.cellMarket(c); if (c.chart.meta.mstatus !== m) { c.chart.meta.mstatus = m; c.chart._legend(); } }
   }
@@ -798,7 +805,7 @@ class App extends Emitter {
     const steps = [['Symbol & interval', 'Top bar: search any NSE/BSE/NFO/MCX instrument, switch interval (favourites are starred), chart type and indicators.'],
       ['Drawing tools', 'Left bar: cursor, lines, channels, Fibonacci, Gann, pitchforks, shapes, patterns, measure/position and annotations. Right-click a group for all tools. Double-click a drawing to edit it.'],
       ['Panels', 'Right strip: watchlist, symbol details, alerts, market depth, order ticket, object tree, assistant. Bottom tabs: screener, strategy builder and tester, paper trading, options, heatmap, script editor, journal, portfolio.'],
-      ['Data', 'Candles come from Angel One SmartAPI historical data; live ticks from Angel One WebSocket 2.0. The status bar shows feed health; STALE means no ticks for 60 s during market hours.'],
+      ['Data', 'Two price sources (Broker account → Connection): Free data = delayed NSE/BSE prices from Yahoo Finance, no keys; Angel One API = your own SmartAPI keys, live candles and WebSocket ticks for every segment. The status bar shows which one is in use; STALE means no live ticks for 60 s during market hours.'],
       ['Safety', 'Orders are paper by default. Live orders require the operator to enable them plus a typed confirmation for every order.']];
     for (let i = 0; i < steps.length; i++) { const v = await modal({ title: `${i + 1}/${steps.length} · ${steps[i][0]}`, body: `<p>${esc(steps[i][1])}</p>`, buttons: [{ label: 'Close', value: null }, { label: i < steps.length - 1 ? 'Next' : 'Done', primary: true, value: 1 }] }); if (!v) break; }
   }

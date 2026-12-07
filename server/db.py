@@ -65,6 +65,8 @@ CREATE TABLE IF NOT EXISTS iv_history (
   name TEXT NOT NULL, day TEXT NOT NULL, atm_iv REAL, PRIMARY KEY(name, day));
 CREATE TABLE IF NOT EXISTS oi_open (
   key TEXT NOT NULL, day TEXT NOT NULL, oi REAL, PRIMARY KEY(key, day));
+CREATE TABLE IF NOT EXISTS user_prefs (
+  user_id INTEGER NOT NULL, k TEXT NOT NULL, v TEXT, PRIMARY KEY(user_id, k));
 """
 
 

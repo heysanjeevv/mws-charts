@@ -67,12 +67,47 @@ def flat_share(bars):
     return sum(1 for b in bars if b[2] == b[3]) / len(bars)
 
 
-def history(canon, tf, start=None, end=None):
+def _fill_last_day(sym, bars, meta):
+    """Yahoo's daily bars for NSE/BSE often lag the latest session by a day. When the last trade is newer than the last
+    daily bar, build the missing day(s) from 15-minute bars so the chart and the change % stay correct."""
+    t = meta.get("regularMarketTime")
+    off = int(meta.get("gmtoffset") or 0)
+    if not t or not bars:
+        return bars
+    day = lambda x: int((x + off) // 86400)
+    last = day(bars[-1][0])
+    if day(t) <= last:
+        return bars
+    try:
+        intra, _ = chart(sym, "15m", (last + 1) * 86400 - off)
+    except ProviderError:
+        return bars
+    days = {}
+    for b in intra:
+        d = day(b[0])
+        if d <= last:
+            continue
+        if d not in days:
+            days[d] = [b[0], b[1], b[2], b[3], b[4], b[5]]
+        else:
+            x = days[d]; x[2] = max(x[2], b[2]); x[3] = min(x[3], b[3]); x[4] = b[4]; x[5] += b[5]
+    for d in sorted(days):
+        x = days[d]
+        if d == day(t) and meta.get("regularMarketPrice"):
+            p = float(meta["regularMarketPrice"]); x[4] = p; x[2] = max(x[2], p); x[3] = min(x[3], p)
+        bars.append(x)
+    return bars
+
+
+def history_sym(sym, tf, start=None, end=None, source=None, check_flat=False, name=None, native=None, fill_daily=False):
+    """Candles for any Yahoo ticker, aggregated to tf when Yahoo has no such interval."""
     from .public import _base_tf, aggregate
-    base, agg = _base_tf(tf, TF)
-    bars, meta = chart(ticker(canon), TF[base], start, end)
-    if base[-1] in "mH" and len(bars) >= 30 and flat_share(bars) > FLAT_LIMIT:
-        raise ProviderError(f"Yahoo's {base} data for {canon} is not real candles ({flat_share(bars):.0%} of bars have high = low): "
+    base, agg = _base_tf(tf, native or TF)
+    bars, meta = chart(sym, TF[base], start, end)
+    if fill_daily and base == "1D" and (end is None or end >= time.time() - 86400):
+        bars = _fill_last_day(sym, bars, meta)
+    if check_flat and base[-1] in "mH" and len(bars) >= 30 and flat_share(bars) > FLAT_LIMIT:
+        raise ProviderError(f"Yahoo's {base} data for {name or sym} is not real candles ({flat_share(bars):.0%} of bars have high = low): "
                             f"use 15m or higher, or connect MetaTrader 5 / an OANDA token for real 1-minute candles", "QUALITY", 422)
     off = int(meta.get("gmtoffset") or 0)
     if agg:
@@ -83,7 +118,32 @@ def history(canon, tf, start=None, end=None):
     if end:
         bars = [b for b in bars if b[0] <= end]
     return {"bars": bars, "tf": tf, "native": base, "aggregated": agg, "from": bars[0][0] if bars else start, "to": end or time.time(),
-            "source": label(canon), "src": "yahoo", "delayed": True, "tz_offset": off}
+            "source": source or f"Yahoo Finance {sym} · delayed, no key", "src": "yahoo", "delayed": True, "tz_offset": off}
+
+
+def history(canon, tf, start=None, end=None):
+    return history_sym(ticker(canon), tf, start, end, label(canon), check_flat=True, name=canon)
+
+
+def quote_sym(sym, note=None):
+    """Latest price for any Yahoo ticker (one request on daily bars: today's open/high/low and yesterday's close)."""
+    bars, m = chart(sym, "1d", time.time() - 12 * 86400)
+    ltp = m.get("regularMarketPrice") or (bars[-1][4] if bars else None)
+    if ltp is None:
+        return None
+    t = float(m.get("regularMarketTime") or (bars[-1][0] if bars else time.time()))
+    off = int(m.get("gmtoffset") or 0)
+    day = lambda x: int((x + off) // 86400)
+    today = [b for b in bars if day(b[0]) == day(t)]
+    older = [b for b in bars if day(b[0]) < day(t)]
+    prev = older[-1][4] if older else (m.get("chartPreviousClose") or m.get("previousClose"))
+    cur = today[-1] if today else None
+    return {"ltp": float(ltp), "t": t, "close": float(prev) if prev else None,
+            "open": cur[1] if cur else None, "high": max(cur[2], ltp) if cur else m.get("regularMarketDayHigh"),
+            "low": min(cur[3], ltp) if cur else m.get("regularMarketDayLow"), "vol": m.get("regularMarketVolume") or (cur[5] if cur else None),
+            "h52": m.get("fiftyTwoWeekHigh"), "l52": m.get("fiftyTwoWeekLow"),
+            "chg": float(ltp) - float(prev) if prev else None,
+            "chgp": (float(ltp) / float(prev) - 1) * 100 if prev else None, "src": "yahoo", "note": note or f"Yahoo Finance {sym}"}
 
 
 def quote(canon):

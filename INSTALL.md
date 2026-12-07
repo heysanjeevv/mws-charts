@@ -42,7 +42,10 @@ To stop it press **Ctrl + C** in the terminal. Start it the same way next time.
 There is no sign-up and no login: the charts open directly. Everything you set up (layouts, drawings,
 watchlists, paper trades, your keys) is saved in the `data` folder on your computer.
 
-## 5. Add your own Angel One API (needed for live Indian market data)
+## 5. Price data: free, or your own Angel One API for live prices
+**Free data is on by default:** NSE / BSE stock and index charts and watchlists work with no keys (prices are
+delayed; F&O, option chain and MCX are not included). For live prices and F&O, add your own Angel One API:
+
 1. Log in at https://smartapi.angelbroking.com → **My Apps → Create an App**.
    Choose the **Trading** type, any app name, redirect URL `http://127.0.0.1`. Copy the **API Key**.
 2. In your Angel One account enable **TOTP** (Angel One app / website → Profile → Enable TOTP).
@@ -51,7 +54,8 @@ watchlists, paper trades, your keys) is saved in the `data` folder on your compu
 4. In MWS Charts open the bottom tab **Broker account** → **Connection** tab → "Connect your Angel One account" and fill SmartAPI key, Client code, MPIN, TOTP secret → **Connect**.
    It checks them once with Angel One and saves them encrypted on your computer.
 
-Done: charts, watchlist, screener, heatmap, Smart Money, alerts and paper trading now use your own account.
+Done: charts, watchlist, screener, heatmap, Smart Money, alerts and paper trading now use your own account (live).
+To go back to free data: Broker account → Connection → Price data source → **Free data** → **Use this source**.
 Paper trading is practice only: the app never places real orders.
 
 ## 6. Getting updates

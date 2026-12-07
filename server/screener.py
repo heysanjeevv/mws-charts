@@ -34,6 +34,8 @@ def traded_today(q):
 def daily_cached(prov, key, days=400):
     """Past daily bars (complete days only, served from cache after the first fetch)."""
     end = _today0() - 1
+    if not hasattr(prov, "sess"):                      # free data (no Angel One session)
+        return [b for b in prov.history(key, "1D", end - days * 86400, end)["bars"] if b[0] <= end]
     return H.fetch_native(prov.sess, key, "1D", end - days * 86400, end)
 
 

@@ -77,9 +77,27 @@ def test_non_admin_blocked_from_admin_and_platform_feed(env):
     u = client_for(env, "plain@test.local")
     assert u.get("/api/admin/angel").status_code == 403
     assert u.get("/api/admin/users").status_code == 403
+    # no keys: free data is used (never the platform account); choosing the API without keys is refused clearly
+    assert u.get("/api/data/source").json()["active"] == "free"
+    assert u.post("/api/data/source", json={"source": "api"}, headers=H).json()["active"] == "api"
     r = u.get("/api/history?key=NSE:2885&tf=1D")
-    assert r.status_code == 403 and "connect your own" in r.json()["detail"].lower()
+    assert r.status_code == 403 and "not connected" in r.json()["detail"].lower()
+    assert u.post("/api/data/source", json={"source": "bogus"}, headers=H).status_code == 400
+    assert u.post("/api/data/source", json={"source": "free"}, headers=H).json()["active"] == "free"
+    assert u.get("/api/options/chain?name=NIFTY&expiry=2026-12-31").status_code == 403    # F&O needs the API
     assert u.get("/api/broker/orders").status_code == 403
+
+
+def test_free_data_tickers():
+    from server.providers import india_free as F
+    assert F.ticker({"exch": "NSE", "type": "EQ", "symbol": "RELIANCE-EQ", "token": "2885"}) == "RELIANCE.NS"
+    assert F.ticker({"exch": "NSE", "type": "EQ", "symbol": "M&M-EQ", "token": "2031"}) == "M&M.NS"
+    assert F.ticker({"exch": "BSE", "type": "EQ", "symbol": "ZZBSEONLY", "name": "ZZBSEONLY", "token": "1"}) == "ZZBSEONLY.BO"
+    assert F.ticker({"exch": "NSE", "type": "INDEX", "symbol": "Nifty 50", "token": "99926000"}) == "^NSEI"
+    assert F.ticker({"exch": "BSE", "type": "INDEX", "symbol": "SENSEX", "token": "99919000"}) == "^BSESN"
+    assert F.ticker({"exch": "NFO", "type": "FUT", "symbol": "NIFTY26DECFUT", "token": "1"}) is None
+    q = F.PROVIDER.quotes(["NFO:1"])
+    assert q["NFO:1"]["code"] == "NEEDS_API"
 
 
 def _set_price(key, ltp):

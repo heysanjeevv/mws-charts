@@ -127,8 +127,8 @@ export default {
         try {
           await app.api.post('/api/broker/connect', { broker: 'angelone', creds });
           for (const k in f) f[k].value = '';
-          app.toast('Angel One account connected', 'ok');
-          await loadStatus(); renderTab();
+          app.toast('Angel One account connected. Reloading...', 'ok');
+          setTimeout(() => location.reload(), 800);
         } catch (e) { msg.textContent = e.message; }
         finally { btn.disabled = false; }
       } });
@@ -140,20 +140,53 @@ export default {
         h('div', { class: 'row' }, btn, msg));
     }
 
+    // ---------- price source: free (delayed) or Angel One API (live)
+    async function sourceCard() {
+      let src = null;
+      try { src = await app.api.get('/api/data/source'); } catch (e) { return h('div'); }
+      const cur = src.active;
+      const opt = (value, title, lines) => {
+        const r = h('input', { type: 'radio', name: 'mws-source', value });
+        if (value === cur) r.checked = true;
+        return h('label', { class: 'src-opt' + (value === cur ? ' on' : '') }, r,
+          h('div', { class: 'col' }, h('b', { text: title }), ...lines.map(t => h('span', { class: 'muted', text: t }))));
+      };
+      const msg = h('div', { class: 'broker-msg' });
+      const save = h('button', { class: 'btn primary', text: 'Use this source', onclick: async () => {
+        const v = body.querySelector('input[name="mws-source"]:checked')?.value;
+        if (!v) return;
+        if (v === cur) { msg.textContent = 'Already in use.'; return; }
+        save.disabled = true;
+        try {
+          await app.api.post('/api/data/source', { source: v });
+          app.toast(v === 'free' ? 'Switched to free data. Reloading...' : 'Switched to Angel One API. Reloading...', 'ok');
+          setTimeout(() => location.reload(), 700);
+        } catch (e) { msg.textContent = e.message; save.disabled = false; }
+      } });
+      return h('div', { class: 'card col broker-connect src-card' },
+        h('b', { text: 'Price data source' }),
+        h('div', { class: 'row src-opts' },
+          opt('free', 'Free data', ['No account or keys needed', 'NSE / BSE stocks and indices', 'Delayed prices (Yahoo Finance)', 'No F&O, option chain or MCX']),
+          opt('api', 'Angel One API', ['Your own free SmartAPI keys (below)', 'Live prices, every NSE / BSE / F&O / MCX symbol', 'Option chain, open interest, market depth', src.api_available ? 'Status: connected' : 'Status: not connected yet'])),
+        src.warning ? h('div', { class: 'broker-msg', text: src.warning }) : '',
+        h('div', { class: 'row' }, save, msg));
+    }
+
     async function renderConnection() {
       await loadStatus();
       const s = st.status;
       if (!s) { body.replaceChildren(h('div', { class: 'empty', text: 'Broker status unavailable.' })); return; }
       const parts = [h('div', { class: 'muted', text: `Supported: ${(s.supported || []).join(', ')}. Planned: ${(s.planned || []).join(', ')}.` })];
+      parts.unshift(await sourceCard());
       if (s.own) {
-        parts.unshift(h('div', { class: 'card col' }, h('b', { text: `Angel One: ${s.own.status}` }), h('div', { class: 'muted', text: `Connected ${U.fmtDateTime(s.own.created)}` }),
+        parts.splice(1, 0, h('div', { class: 'card col' }, h('b', { text: `Angel One: ${s.own.status}` }), h('div', { class: 'muted', text: `Connected ${U.fmtDateTime(s.own.created)}` }),
           h('div', { class: 'row' }, h('button', { class: 'btn', text: 'Replace keys', onclick: () => body.replaceChildren(connectForm()) }),
             h('button', { class: 'btn', text: 'Disconnect', onclick: async () => {
               const ok = await app.modal({ title: 'Disconnect Angel One', body: 'Remove your stored Angel One keys from this server? You can connect again later.', buttons: [{ label: 'Cancel', value: null }, { label: 'Disconnect', danger: true, value: true }] });
               if (!ok) return;
-              try { await app.api.del('/api/broker/connect'); app.toast('Disconnected', 'ok'); renderConnection(); } catch (e) { app.toast(e.message, 'error'); }
+              try { await app.api.del('/api/broker/connect'); app.toast('Disconnected. Reloading...', 'ok'); setTimeout(() => location.reload(), 800); } catch (e) { app.toast(e.message, 'error'); }
             } }))));
-      } else parts.unshift(connectForm());
+      } else parts.splice(1, 0, connectForm());
       body.replaceChildren(...parts);
     }
 

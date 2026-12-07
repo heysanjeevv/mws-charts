@@ -223,6 +223,14 @@
 .broker-sum { border-bottom: 1px solid var(--border); }
 .broker-connect, .broker-ticket { gap: 12px; padding: 16px; margin: 12px 16px; max-width: 920px; }
 .broker-fields { align-items: flex-end !important; gap: 8px !important; }
+.src-opts { gap: 12px !important; align-items: stretch !important; flex-wrap: wrap; }
+.src-opt { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 260px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; }
+.src-opt:hover { border-color: var(--accent, #2962ff); }
+.src-opt.on, .src-opt:has(input:checked) { border-color: var(--accent, #2962ff); box-shadow: 0 0 0 1px var(--accent, #2962ff) inset; }
+.src-opt input { margin-top: 3px; }
+.src-opt .col { gap: 3px; }
+.src-opt .muted { font-size: 12px; }
 .broker-fields .input { min-width: 150px; }
 .broker-fields label.col { gap: 4px; font-size: 12px; }
 .broker-small { width: 96px; min-width: 0 !important; }

@@ -2,6 +2,10 @@
 
 Full illustrated tutorial with every feature: see [README.md](README.md).
 
+**Install video (Windows + Mac, step by step, 4:55):** [docs/install-video.mp4](docs/install-video.mp4)
+
+[![Click to watch](docs/install-video-thumb.jpg)](docs/install-video.mp4)
+
 ![How to install MWS Charts](docs/install.gif)
 
 Markets with Sanjeevv · @MARKETSWITHSANJEEVV
@@ -25,11 +29,11 @@ Option B, without git: on the GitHub page click **Code → Download ZIP**, then 
 
 ## 3. Start it
 Open a terminal (Mac: Terminal app; Windows: Command Prompt) inside the project folder, then:
-- Mac / Linux: `./run.sh`
-- Windows: double-click `run.bat`
+- Mac / Linux: open Terminal, type `bash ` (with a space), drag `run.sh` into the window, press Enter
+- Windows: right-click the ZIP → Extract All first, then double-click `run.bat` (if Windows warns: Run / More info → Run anyway)
 
 The first start takes 1–2 minutes (it installs the Python packages by itself).
-When you see `MWS Charts: http://127.0.0.1:8860`, open that address in Chrome. The charts open straight away.
+Your browser opens MWS Charts by itself (or open http://127.0.0.1:8860). Keep the black / Terminal window open while you use it.
 To stop it press **Ctrl + C** in the terminal. Start it the same way next time.
 
 ## 4. No account needed
@@ -50,7 +54,7 @@ Paper trading is practice only: the app never places real orders.
 
 ## 6. Getting updates
 When a new version is published on GitHub:
-- If you used git: open a terminal in the folder and run `git pull`, then start it again with `./run.sh` / `run.bat`.
+- If you used git: open a terminal in the folder and run `git pull`, then start it again with `run.bat` (Windows) or `bash run.sh` (Mac).
 - If you used the ZIP: download the new ZIP and unzip it over the old folder **without deleting the `data` folder**
   (that folder holds your saved keys, layouts and paper trades).
 

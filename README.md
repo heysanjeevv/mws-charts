@@ -28,28 +28,47 @@ from **your own Angel One account** (free SmartAPI).
 
 ## 1. Install (5 minutes)
 
+### Watch the video (Windows + Mac, step by step)
+[![How to install MWS Charts: click to watch](docs/install-video-thumb.jpg)](docs/install-video.mp4)
+
+**[Click here to watch the install video (4:55)](docs/install-video.mp4)**: Windows, Mac and connecting Angel One,
+explained slowly with voice and subtitles. If the video doesn't play on the page, click **View raw** to play or download it.
+
+Short version (35 seconds):
+
 ![How to install MWS Charts](docs/install.gif)
 
-*The whole install in 35 seconds: Python → download → run → open → connect Angel One.*
+### Windows: step by step
+1. **Install Python (one time).** Open https://www.python.org/downloads/ and click the small link
+   **"Python 3.x.x"** under the yellow button (the standard installer). Open the downloaded file.
+   **Tick "Add python.exe to PATH"** at the bottom, then click **Install Now**, then **Close**.
+2. **Download MWS Charts.** On this GitHub page click the green **Code** button → **Download ZIP**.
+   Open your **Downloads** folder, **right-click** `mws-charts-main.zip` → **Extract All** → **Extract**.
+3. **Start it.** In the new folder **double-click `run.bat`**.
+   - If Windows asks *"Do you want to run this file?"* click **Run**.
+   - If you see *"Windows protected your PC"* click **More info** → **Run anyway**.
+4. A black window opens. The first time it installs everything by itself (1–2 minutes).
+   **Keep that window open.** Your browser opens MWS Charts by itself (or open http://127.0.0.1:8860).
 
-**Step 1: Install Python (one time only)**
-- Download **Python 3.11 or newer** from https://www.python.org/downloads/
-- **Windows:** on the first installer screen tick **"Add python.exe to PATH"**, then click Install.
-- **Mac:** open the downloaded file and click through the installer.
+### Mac: step by step
+1. **Install Python (one time).** Open https://www.python.org/downloads/ and click **Download Python**.
+   Open the downloaded file and click **Continue → Continue → Agree → Install** (type your Mac password if asked) → **Close**.
+2. **Download MWS Charts.** On this GitHub page click **Code** → **Download ZIP**. In **Downloads**,
+   double-click the zip if it's still a zip. It becomes the folder `mws-charts-main`.
+3. **Open Terminal.** Press **Command + Space**, type **Terminal**, press **Enter**.
+4. **Start it.** In Terminal type `bash` and **one space**, then **drag the file `run.sh`** from the folder into the
+   Terminal window, and press **Enter**.
+5. The first time it installs everything by itself (about 1 minute). **Keep the Terminal window open.**
+   Your browser opens MWS Charts by itself (or open http://127.0.0.1:8860).
 
-**Step 2: Download MWS Charts**
-- **Easy way:** on this GitHub page click the green **Code** button → **Download ZIP**, then unzip it.
-- **With git:** `git clone https://github.com/heysanjeevv/mws-charts.git`
+Works on Apple Silicon (M1–M4) and Intel Macs (macOS 12 or newer).
 
-**Step 3: Start it**
-- **Windows:** open the folder and double-click **`run.bat`**.
-- **Mac / Linux:** open Terminal in the folder and type `./run.sh`
+### Next time
+- **Windows:** double-click `run.bat`.  **Mac:** Terminal → `bash ` → drag `run.sh` → Enter.
+- **To stop:** close that black window / Terminal window (or press **Ctrl + C** in it).
+- No account and no password: the charts open directly.
 
-The first start takes 1–2 minutes because it installs what it needs by itself. When the window shows
-`MWS Charts: http://127.0.0.1:8860`, open **http://127.0.0.1:8860** in Chrome.
-
-That's it: no account and no password. The charts open directly.
-To stop it, press **Ctrl + C** in that window (or close it). Next time, start it the same way.
+With git instead of ZIP: `git clone https://github.com/heysanjeevv/mws-charts.git`, then run `run.bat` / `bash run.sh`.
 
 ---
 

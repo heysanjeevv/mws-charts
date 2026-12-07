@@ -24,7 +24,8 @@ python-dotenv==1.2.4
 PyYAML==6.0.4
 
 # broker credentials at rest (Fernet)
-cryptography==50.0.2
+cryptography==50.0.2; sys_platform != "darwin" or platform_machine == "arm64"
+cryptography==48.0.1; sys_platform == "darwin" and platform_machine != "arm64"   # last release with Intel-Mac builds
 cffi==2.1.1
 pycparser==3.12
 

@@ -24,5 +24,11 @@ fi
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
 
 echo "MWS Charts: http://${MWS_HOST:-127.0.0.1}:${MWS_PORT:-8860}"
+echo "Keep this window open while you use MWS Charts. Press Ctrl+C (or close the window) to stop."
+# open the browser by itself a few seconds after start (MWS_NO_BROWSER=1 turns this off)
+if [ -z "${MWS_NO_BROWSER:-}" ]; then
+  ( sleep 4; URL="http://127.0.0.1:${MWS_PORT:-8860}"
+    if command -v open >/dev/null 2>&1; then open "$URL"; elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$URL"; fi ) >/dev/null 2>&1 &
+fi
 exec .venv/bin/python -m uvicorn server.main:app --host "${MWS_HOST:-127.0.0.1}" --port "${MWS_PORT:-8860}" \
   --log-level warning --timeout-graceful-shutdown 3

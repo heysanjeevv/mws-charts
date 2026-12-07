@@ -1,0 +1,44 @@
+# --- runtime data: database, server key, broker secrets, recorded ticks, caches, Market Lab data ---
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+ticks*.db
+app_secret.key
+*.key
+*.pem
+*.p12
+secrets.json
+*secrets*.json
+LOCAL_ADMIN.txt
+/outbox/
+marketlab/data/
+marketlab/**/secrets.json
+*.pkl
+*.parquet
+
+# --- settings with real values ---
+.env
+.env.*
+!.env.example
+
+# web/data/ (holidays) and tests/py/fixtures ARE source files and stay tracked.
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# --- logs and editor / OS clutter ---
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/

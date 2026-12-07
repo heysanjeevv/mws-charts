@@ -1,0 +1,61 @@
+"""Settings. Everything secret stays on the server: the Angel One keys are read from a file outside the
+web root (by default the existing market-lab secrets file, readable only by its owner) and never copied."""
+import os
+import secrets
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MWS_DATA", ROOT / "data"))
+WEB = ROOT / "web"
+DATA.mkdir(parents=True, exist_ok=True)
+
+# Optional server-wide Angel One SmartAPI keys (api_key, client_code, mpin, totp_secret under "angel").
+# Order: MWS_ANGEL_SECRETS env var -> data/secrets.json -> the original owner's market-lab file. On a fresh install
+# none exists: each user then connects their own Angel One account in the app (Account -> Broker).
+def _secrets_path():
+    if os.environ.get("MWS_ANGEL_SECRETS"):
+        return Path(os.environ["MWS_ANGEL_SECRETS"])
+    for p in (DATA / "secrets.json", Path.home() / "Flow/market-lab/data/secrets.json"):
+        if p.exists():
+            return p
+    return DATA / "secrets.json"
+
+
+ANGEL_SECRETS = _secrets_path()
+
+HOST = os.environ.get("MWS_HOST", "127.0.0.1")
+PORT = int(os.environ.get("MWS_PORT", "8860"))
+DB_PATH = DATA / "mws.db"
+
+# Live order routing is OFF unless the operator sets MWS_LIVE_TRADING=1 AND the user confirms each order.
+LIVE_TRADING = os.environ.get("MWS_LIVE_TRADING", "0") == "1"
+
+# The platform's own Angel One feed belongs to one person's account. By default only admins (the account
+# owner) may use it. Sharing it with other users needs a licensed redistribution agreement (see docs/LICENSING.md).
+SHARE_PLATFORM_FEED = os.environ.get("MWS_SHARE_PLATFORM_FEED", "0") == "1"
+
+# Start the WebSocket stream automatically when the server starts (only when keys exist).
+STREAM_AUTOSTART = os.environ.get("MWS_STREAM", "1") == "1"
+
+SESSION_DAYS = 14
+COOKIE = "mws_session"
+SECURE_COOKIE = os.environ.get("MWS_SECURE_COOKIE", "0") == "1"   # set to 1 behind HTTPS
+
+# Optional delivery channels for alerts (blank = disabled, reported as such in the UI).
+SMTP_URL = os.environ.get("MWS_SMTP_URL", "")          # smtp+ssl://user:pass@host:465
+MAIL_FROM = os.environ.get("MWS_MAIL_FROM", "")
+TELEGRAM_BOT_TOKEN = os.environ.get("MWS_TELEGRAM_BOT_TOKEN", "")
+
+
+def _app_key():
+    """Server-side key for encrypting stored broker credentials (Fernet). Created once, mode 600."""
+    p = DATA / "app_secret.key"
+    if not p.exists():
+        from cryptography.fernet import Fernet
+        p.write_bytes(Fernet.generate_key())
+        os.chmod(p, 0o600)
+    return p.read_bytes()
+
+
+APP_KEY = _app_key()
+INSTANCE_ID = secrets.token_hex(4)

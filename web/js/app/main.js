@@ -83,7 +83,7 @@ class App extends Emitter {
     this.initTrading();
     await this.loadWorkspace();
     setInterval(() => { this.renderStatus(); for (const c of this.cells) if (c.chart.meta.intraday) c.chart.invalidate(); }, 1000);
-    if (!me.platform_feed && !me.own_broker) toast('No market data yet: connect your Angel One account (Account → Broker).', 'warn', 9000);
+    if (!me.platform_feed && !me.own_broker) toast('No market data yet: connect your Angel One account: Broker account tab (bottom bar) → Connection.', 'warn', 9000);
     window.addEventListener('beforeunload', () => this.saveNow());
     document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('is-fullscreen', !!document.fullscreenElement); this.renderTop(); });
   }

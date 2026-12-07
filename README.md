@@ -28,6 +28,10 @@ from **your own Angel One account** (free SmartAPI).
 
 ## 1. Install (5 minutes)
 
+![How to install MWS Charts](docs/install.gif)
+
+*The whole install in 35 seconds: Python → download → run → open → connect Angel One.*
+
 **Step 1: Install Python (one time only)**
 - Download **Python 3.11 or newer** from https://www.python.org/downloads/
 - **Windows:** on the first installer screen tick **"Add python.exe to PATH"**, then click Install.
@@ -51,7 +55,7 @@ To stop it, press **Ctrl + C** in that window (or close it). Next time, start it
 
 ## 2. Add your own Angel One API
 
-Charts show free delayed data straight away. For **live NSE/BSE/F&O prices**, connect your own Angel One account
+Crypto and forex charts work straight away. For **NSE/BSE/F&O prices** (live), connect your own Angel One account
 (free). You need four things:
 
 | What | Where to get it |

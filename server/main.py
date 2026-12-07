@@ -536,7 +536,7 @@ def charges_calc(u=Depends(U), body: dict = Body(...)):
 @app.get("/api/broker/status")
 def broker_status(u=Depends(U)):
     own = db.one("SELECT broker, status, created FROM broker_connections WHERE user_id=?", (u["id"],))
-    return {"own": own, "platform_access": registry.can_use_platform(u), "live_trading_enabled": config.LIVE_TRADING,
+    return {"own": own, "platform_access": registry.can_use_platform(u) and registry.platform() is not None, "live_trading_enabled": config.LIVE_TRADING,
             "supported": ["angelone"], "planned": ["zerodha", "dhan", "upstox"]}
 
 
@@ -760,7 +760,7 @@ def admin_test(u=Depends(auth.admin)):
     step("Instrument master", lambda: f"{I.STATE['count']} instruments, file age {int(time.time() - (I.STATE['file_time'] or 0))} s")
     p = registry.platform()
     if not p:
-        res.append({"check": "Angel One platform account", "ok": False, "ms": 0, "detail": "No server-wide keys. Users connect their own account in Account → Broker."})
+        res.append({"check": "Angel One platform account", "ok": False, "ms": 0, "detail": "No server-wide keys. Users connect their own account in the Broker account tab (bottom bar)."})
         return res
     step("Login / session", lambda: (p.sess.jwt or p.sess.login()) and p.sess.state)
     step("Profile API", lambda: p.profile()["broker"])

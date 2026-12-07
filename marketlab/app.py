@@ -6,7 +6,7 @@ API: /lab/api/... with the same paths and JSON as the standalone market-lab app 
 Angel One: the live tick feed runs on ONE account at a time, taken from MWS Charts' own credential store:
 - the server-wide keys (server.config.ANGEL_SECRETS) for a user allowed to use the platform feed (admins, or everyone
   with MWS_SHARE_PLATFORM_FEED=1), else
-- the signed-in user's own Angel One keys (Account -> Broker), else
+- the signed-in user's own Angel One keys (Broker account tab), else
 - no keys: public delayed data (Yahoo / NSE), as the standalone app did without keys.
 Nobody sees live data from an account they are not entitled to: while user A's account feeds the Lab and A has it
 open, another user gets a "busy" answer; once A leaves, the next user's own account takes over."""

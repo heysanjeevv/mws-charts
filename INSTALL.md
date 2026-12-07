@@ -2,6 +2,8 @@
 
 Full illustrated tutorial with every feature: see [README.md](README.md).
 
+![How to install MWS Charts](docs/install.gif)
+
 Markets with Sanjeevv · @MARKETSWITHSANJEEVV
 
 Everything runs on your own computer. Your Angel One keys stay on your computer

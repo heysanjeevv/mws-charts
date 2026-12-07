@@ -192,7 +192,7 @@ async def serve(ws, user):
     STATS["clients_peak"] = max(STATS["clients_peak"], len(CLIENTS))
     s = get_stream(c.sid) if c.sid else None
     await ws.send_text(json.dumps({"type": "hello", "stream": c.sid or None,
-                                   "state": s.status["state"] if s else "no feed permission"}))
+                                   "state": s.status["state"] if s else "not connected"}))
 
     async def sender():
         while True:

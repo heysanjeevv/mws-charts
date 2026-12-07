@@ -11,7 +11,7 @@ DATA.mkdir(parents=True, exist_ok=True)
 
 # Optional server-wide Angel One SmartAPI keys (api_key, client_code, mpin, totp_secret under "angel").
 # Order: MWS_ANGEL_SECRETS env var -> data/secrets.json -> the original owner's market-lab file. On a fresh install
-# none exists: each user then connects their own Angel One account in the app (Account -> Broker).
+# none exists: each user then connects their own Angel One account in the app (Broker account tab in the bottom bar).
 def _secrets_path():
     if os.environ.get("MWS_ANGEL_SECRETS"):
         return Path(os.environ["MWS_ANGEL_SECRETS"])

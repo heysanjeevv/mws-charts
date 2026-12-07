@@ -104,9 +104,9 @@ def data_provider(user):
         p = platform()
         if p:
             return p
-        raise HTTPException(403, "No Indian market data yet: connect your Angel One SmartAPI account in Account → Broker "
+        raise HTTPException(403, "No Indian market data yet: connect your Angel One SmartAPI account in the Broker account tab (bottom bar) "
                                  "(crypto and forex work without it)")
-    raise HTTPException(403, "No market data: connect your own Angel One account in Settings > Broker "
+    raise HTTPException(403, "No market data: connect your own Angel One account in the Broker account tab (bottom bar) "
                              "(the platform feed is licensed for the account owner only)")
 
 

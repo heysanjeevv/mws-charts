@@ -17,7 +17,7 @@ The first account you register becomes the owner of that copy. **Step-by-step in
 3. Run `./run.sh` (Windows: double-click or run `run.bat`). The first run creates `.venv` and installs
    `requirements.txt` (a minute or two); later runs start at once. Open http://127.0.0.1:8860.
 4. **Register** the first account: it becomes the administrator of your copy.
-5. **Account → Broker**: paste your own Angel One SmartAPI **API key**, **client code**, **MPIN** and **TOTP secret**
+5. **the **Broker account** tab (bottom bar)**: paste your own Angel One SmartAPI **API key**, **client code**, **MPIN** and **TOTP secret**
    (the base32 text behind the authenticator QR code), then Connect. MWS logs in once to check them and stores them
    encrypted (`data/app_secret.key`); they never leave your machine except to Angel One.
    Get the key at smartapi.angelbroking.com → My Apps (a "Trading" app), and enable TOTP in your Angel One account.
@@ -40,7 +40,7 @@ Optional extras:
 Copied from the standalone Market Lab app and mounted in this server: `/lab/smart.html` (Smart Money: every F&O stock
 and the indices, live), `/lab/sector.html` (Sector Map), `/lab/lab.html` (Strategy Lab), all behind the MWS sign-in.
 - **Angel One**: one live WebSocket for ~1,000 symbols, using MWS credentials (the server-wide keys for users allowed
-  the platform feed, else the signed-in user's own keys from Account → Broker). Without keys it falls back to public
+  the platform feed, else the signed-in user's own keys from the **Broker account** tab (bottom bar)). Without keys it falls back to public
   delayed data (Yahoo / NSE). One account's live data is never shown to another user.
 - **Runs only while watched**: its loops (Smart Money tape, Sector Map, paper journal, swing scan, Angel feed, news,
   universe) start on the first `/lab` request and pause, with the WebSocket closed, two minutes after the last Lab page

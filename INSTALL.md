@@ -2,7 +2,7 @@
 
 Full illustrated tutorial with every feature: see [README.md](README.md).
 
-**Install video (Windows + Mac, step by step, 4:55):** [docs/install-video.mp4](docs/install-video.mp4)
+**Install video (Windows + Mac, step by step, 4:44):** [docs/install-video.mp4](docs/install-video.mp4)
 
 [![Click to watch](docs/install-video-thumb.jpg)](docs/install-video.mp4)
 

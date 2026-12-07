@@ -31,7 +31,7 @@ from **your own Angel One account** (free SmartAPI).
 ### Watch the video (Windows + Mac, step by step)
 [![How to install MWS Charts: click to watch](docs/install-video-thumb.jpg)](docs/install-video.mp4)
 
-**[Click here to watch the install video (4:55)](docs/install-video.mp4)**: Windows, Mac and connecting Angel One,
+**[Click here to watch the install video (4:44)](docs/install-video.mp4)**: Windows, Mac and connecting Angel One,
 explained slowly with voice and subtitles. If the video doesn't play on the page, click **View raw** to play or download it.
 
 Short version (35 seconds):

@@ -1,23 +1,36 @@
-"""Settings. Everything secret stays on the server: the Angel One keys are read from a file outside the
-web root (by default the existing market-lab secrets file, readable only by its owner) and never copied."""
+"""Settings. Everything secret stays on this computer. Each person connects their OWN Angel One account in the
+app (Broker account tab); the keys are stored encrypted in data/ and sent only to Angel One."""
 import os
 import secrets
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv():
+    """Read ROOT/.env (KEY=value lines) so settings work however the server is started. Real env vars win."""
+    p = ROOT / ".env"
+    if not p.exists() or os.environ.get("MWS_SKIP_DOTENV") == "1":
+        return
+    for line in p.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
 DATA = Path(os.environ.get("MWS_DATA", ROOT / "data"))
 WEB = ROOT / "web"
 DATA.mkdir(parents=True, exist_ok=True)
 
 # Optional server-wide Angel One SmartAPI keys (api_key, client_code, mpin, totp_secret under "angel").
-# Order: MWS_ANGEL_SECRETS env var -> data/secrets.json -> the original owner's market-lab file. On a fresh install
-# none exists: each user then connects their own Angel One account in the app (Broker account tab in the bottom bar).
+# Order: MWS_ANGEL_SECRETS (env var or .env) -> data/secrets.json. On a fresh install neither exists, and each
+# person connects their own Angel One account in the app (Broker account tab in the bottom bar).
 def _secrets_path():
     if os.environ.get("MWS_ANGEL_SECRETS"):
-        return Path(os.environ["MWS_ANGEL_SECRETS"])
-    for p in (DATA / "secrets.json", Path.home() / "Flow/market-lab/data/secrets.json"):
-        if p.exists():
-            return p
+        return Path(os.environ["MWS_ANGEL_SECRETS"]).expanduser()
     return DATA / "secrets.json"
 
 

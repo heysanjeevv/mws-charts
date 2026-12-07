@@ -77,7 +77,8 @@ With git instead of ZIP: `git clone https://github.com/heysanjeevv/mws-charts.gi
 ## 2. Add your own Angel One API
 
 Crypto and forex charts work straight away. For **NSE/BSE/F&O prices** (live), connect your own Angel One account
-(free). You need four things:
+(free). **Everyone uses their own API:** MWS Charts has no shared account and no server of its own, so the data comes
+straight from Angel One to your computer, under your own login. You need four things:
 
 | What | Where to get it |
 |---|---|
@@ -295,6 +296,9 @@ New features are pushed to this GitHub repo. To get them:
 | Page looks old after an update | Press `Ctrl + Shift + R` (Mac: `Cmd + Shift + R`) to reload |
 
 More detail: [INSTALL.md](INSTALL.md) and [docs/USER_MANUAL.md](docs/USER_MANUAL.md).
+
+Still stuck? Open an [issue](https://github.com/heysanjeevv/mws-charts/issues/new) and describe what you clicked and
+what you saw (a screenshot helps). **Never post your API key, MPIN or TOTP secret** in an issue.
 
 ---
 

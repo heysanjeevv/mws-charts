@@ -1,0 +1,62 @@
+# MWS Charts: install guide (step by step)
+
+Markets with Sanjeevv · @MARKETSWITHSANJEEVV
+
+Everything runs on your own computer. Your Angel One keys stay on your computer
+(stored encrypted) and are sent only to Angel One.
+
+## 1. Install Python (one time)
+- Download **Python 3.11 or newer** from https://www.python.org/downloads/
+- Windows: on the first installer screen tick **"Add python.exe to PATH"**.
+- Mac: run the downloaded installer, nothing else needed.
+
+## 2. Download the project
+Option A, with git:
+```
+git clone git@github.com:heysanjeevv/mws-charts.git
+```
+(or the HTTPS link shown on the GitHub page under the green **Code** button)
+
+Option B, without git: on the GitHub page click **Code → Download ZIP**, then unzip it.
+
+## 3. Start it
+Open a terminal (Mac: Terminal app; Windows: Command Prompt) inside the project folder, then:
+- Mac / Linux: `./run.sh`
+- Windows: double-click `run.bat`
+
+The first start takes 1–2 minutes (it installs the Python packages by itself).
+When you see `MWS Charts: http://127.0.0.1:8860`, open that address in Chrome.
+To stop it press **Ctrl + C** in the terminal. Start it the same way next time.
+
+## 4. Create your account
+On the first page click **Create account**. Pick any username and password.
+The first account on a computer becomes its owner. Each person who uses the app makes their own account.
+
+## 5. Add your own Angel One API (needed for live Indian market data)
+1. Log in at https://smartapi.angelbroking.com → **My Apps → Create an App**.
+   Choose the **Trading** type, any app name, redirect URL `http://127.0.0.1`. Copy the **API Key**.
+2. In your Angel One account enable **TOTP** (Angel One app / website → Profile → Enable TOTP).
+   When it shows the QR code there is also a text code (letters and numbers): that text is your **TOTP secret**.
+3. Your **client code** is your Angel One login ID; your **MPIN** is your 4-digit Angel One PIN.
+4. In MWS Charts open the bottom tab **Broker account** → "Connect your Angel One account" and fill SmartAPI key, Client code, MPIN, TOTP secret → **Connect**.
+   It checks them once with Angel One and saves them encrypted on your computer.
+
+Done: charts, watchlist, screener, heatmap, Smart Money, alerts and paper trading now use your own account.
+Paper trading is practice only: the app never places real orders.
+
+## 6. Getting updates
+When a new version is published on GitHub:
+- If you used git: open a terminal in the folder and run `git pull`, then start it again with `./run.sh` / `run.bat`.
+- If you used the ZIP: download the new ZIP and unzip it over the old folder **without deleting the `data` folder**
+  (that folder holds your account, your saved keys, layouts and paper trades).
+
+## Optional: forex, gold and silver
+Live XAUUSD, XAGUSD and forex pairs come from your own **MetaTrader 5** (any broker, demo is fine):
+install MT5, log in, copy `mt5/MWS_Feed.mq5` into MT5's `MQL5/Experts` folder, compile it, and drag it onto any chart
+(it only writes price files, it never trades). See `docs/GLOBAL_MARKETS.md`.
+
+## Problems?
+- "Python not found": install Python (step 1) and open a new terminal.
+- Port already in use: another copy is running; close it, or start with `MWS_PORT=8870 ./run.sh`.
+- Angel One "invalid TOTP": the TOTP secret must be the text code behind the QR, not the 6-digit number.
+- Charts show "rate limit": Angel One allows only a few history requests per second; wait a few seconds.

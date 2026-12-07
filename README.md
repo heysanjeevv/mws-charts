@@ -9,8 +9,7 @@ redistribution (see [docs/LICENSING.md](docs/LICENSING.md)).
 ```
 One command, one port: the server also serves Market Lab (Smart Money, Sector Map, Strategy Lab) at `/lab`.
 
-The first account you register becomes the administrator. A local test admin created during development is
-described in `data/LOCAL_ADMIN.txt` (mode 600). Change its password in Account, or delete it in Admin → Users.
+The first account you register becomes the owner of that copy. **Step-by-step install (incl. adding your own Angel One API): [INSTALL.md](INSTALL.md).**
 
 ## Quick start for a new user
 1. Install **Python 3.11 or newer** (python.org; on Windows tick "Add python.exe to PATH").

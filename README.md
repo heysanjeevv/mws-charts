@@ -29,10 +29,12 @@ from **your own Angel One account** (free SmartAPI).
 ## 1. Install (5 minutes)
 
 ### Watch the video (Windows + Mac, step by step)
-[![How to install MWS Charts: click to watch](docs/install-video-thumb.jpg)](docs/install-video.mp4)
+Press play below. The install video (4:44) covers Windows, Mac and connecting Angel One, explained slowly
+with voice and subtitles. Turn the sound on, and use the full-screen button for a bigger view.
 
-**[Click here to watch the install video (4:44)](docs/install-video.mp4)**: Windows, Mac and connecting Angel One,
-explained slowly with voice and subtitles. If the video doesn't play on the page, click **View raw** to play or download it.
+https://github.com/user-attachments/assets/04e061a4-5b95-4787-ac30-7b8e28697800
+
+If the player doesn't load, [download the video file](docs/install-video.mp4) and open it on your computer.
 
 Short version (35 seconds):
 
@@ -326,3 +328,5 @@ node --test tests/js/
 
 Market data comes from your own Angel One account for your personal use. Paper trading is for practice
 only. Nothing here is investment advice.
+
+**Licence:** free for personal use, all rights reserved. See [LICENSE](LICENSE).

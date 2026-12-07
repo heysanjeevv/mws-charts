@@ -2,9 +2,11 @@
 
 Full illustrated tutorial with every feature: see [README.md](README.md).
 
-**Install video (Windows + Mac, step by step, 4:44):** [docs/install-video.mp4](docs/install-video.mp4)
+**Install video (Windows + Mac, step by step, 4:44).** Press play, turn the sound on:
 
-[![Click to watch](docs/install-video-thumb.jpg)](docs/install-video.mp4)
+https://github.com/user-attachments/assets/04e061a4-5b95-4787-ac30-7b8e28697800
+
+If the player doesn't load, [download the video file](docs/install-video.mp4).
 
 ![How to install MWS Charts](docs/install.gif)
 
@@ -21,9 +23,9 @@ Everything runs on your own computer. Your Angel One keys stay on your computer
 ## 2. Download the project
 Option A, with git:
 ```
-git clone git@github.com:heysanjeevv/mws-charts.git
+git clone https://github.com/heysanjeevv/mws-charts.git
 ```
-(or the HTTPS link shown on the GitHub page under the green **Code** button)
+(the same link is shown on the GitHub page under the green **Code** button)
 
 Option B, without git: on the GitHub page click **Code → Download ZIP**, then unzip it.
 
